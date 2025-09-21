@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="light-mode">
+    <div class="container mt-5 p-4 rounded shadow text-center">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="text-primary">🌤️ Weather Checker</h1>
+            <button id="toggleMode" class="btn btn-outline-secondary">🌙 Dark Mode</button>
+        </div>
+
+        <form method="POST" class="row g-3 justify-content-center">
+            <div class="col-md-4">
+                <input type="text" name="city" class="form-control" placeholder="City" required>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="state" class="form-control" placeholder="State" required>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="country" class="form-control" placeholder="Country" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary px-4">Get Weather</button>
+            </div>
+        </form>
+
+        {% if weather %}
+            <div class="result mt-4 p-3 rounded bg-white shadow-sm">
+                <h2 class="text-info">Weather in {{ weather.city }}</h2>
+
+                {% if weather.description == "Location not found" %}
+                    <p class="text-danger fw-bold">❌ Location not found. Please check your spelling or try a different place.</p>
+                {% elif weather.description == "Weather data not available" %}
+                    <p class="text-warning fw-bold">⚠️ Weather data not available for this location.</p>
+                {% else %}
+                    <p class="fs-5">{{ weather.main }} - {{ weather.description }}</p>
+                    <p class="fs-5">Temperature: <strong>{{ weather.temperature }}°C</strong></p>
+                    <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="Weather icon">
+                {% endif %}
+            </div>
+
+            {% if weather.forecast %}
+                <h3 class="mt-4 text-secondary">Hourly Forecast</h3>
+                <div class="forecast-scroll d-flex overflow-auto gap-3 py-2 px-1">
+                    {% for hour in weather.forecast.hourly %}
+                        <div class="card p-2 text-center forecast-card flex-shrink-0">
+                            <p class="fw-semibold">{{ hour.time }}</p>
+                            <img src="http://openweathermap.org/img/wn/{{ hour.icon }}@2x.png" alt="icon">
+                            <p>{{ hour.temp }}°C</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <h3 class="mt-4 text-secondary">Weekly Forecast</h3>
+                <div class="row justify-content-center g-3">
+                    {% for day in weather.forecast.daily %}
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="card p-2 text-center forecast-card">
+                                <p class="fw-semibold">{{ day.day }}</p>
+                                <img src="http://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="icon">
+                                <p>{{ day.temp }}°C</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Toggle Mode Script -->
+    <script>
+        const toggleBtn = document.getElementById('toggleMode');
+        const body = document.body;
+
+        toggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            toggleBtn.textContent = body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+        });
+    </script>
+</body>
+</html>
